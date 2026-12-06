@@ -1,0 +1,354 @@
+body {
+  background: #05060f;
+  color: white;
+  font-family: sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 0 1rem;
+}
+
+main {
+  position: relative;
+  z-index: 1;            /* the page content sits in front of the astronaut */
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 2rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ---------- The two canvases (stars live here) ---------- */
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#sky { z-index: -1; }    /* behind everything */
+#fx  { z-index: 5; }     /* in front of everything */
+
+/* ---------- Logo ---------- */
+.logo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  animation: float 7s ease-in-out infinite;
+}
+
+.logo picture {
+  display: block;
+  margin-top: 65px;
+  width: 42%;
+  margin-right: -35%;
+}
+
+.ship {
+  display: block;
+  width: 100%;
+}
+
+.word-wrap {
+  display: block;
+  position: relative;
+  width: 68%;
+}
+
+.word {
+  display: block;
+  width: 100%;
+}
+
+/* A bright streak that sweeps across the letters every few seconds */
+.word-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 0.85) 50%, transparent 56%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-mask: url("images/anity.png") center / 100% 100% no-repeat;
+  mask: url("images/anity.png") center / 100% 100% no-repeat;
+  animation: shine 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes shine {
+  0%        { background-position: 100% 0; }
+  35%, 100% { background-position: 0 0; }
+}
+
+/* ---------- Buttons ---------- */
+.links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.icon-btn {
+  display: inline-block;
+  padding: 10px;
+  transition: transform 0.2s;
+}
+
+.icon-btn:hover {
+  transform: translateY(-4px);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.icon-btn img {
+  display: block;
+  height: 58px;
+  width: auto;
+  filter: drop-shadow(0 0 6px rgba(130, 180, 255, 0.35)) brightness(1.15);
+  transition: filter 0.25s;
+}
+
+.icon-btn--mail img {
+  height: 64px;
+}
+
+.icon-btn:hover img {
+  filter: drop-shadow(0 0 12px rgba(150, 195, 255, 0.7)) brightness(1.4);
+}
+
+.play-btn {
+  background: none;
+  border: 2px solid white;
+  border-radius: 10px;
+  color: white;
+  font-size: 1rem;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+/* ---------- Astronaut: floats in a circle, top right ---------- */
+.astronaut {
+  position: fixed;
+  top: 60px;
+  right: 60px;
+  width: clamp(80px, 9vw, 140px);
+  z-index: 0;
+  pointer-events: none;
+  animation: astro-circle 18s linear infinite;
+}
+
+.astronaut img {
+  display: block;
+  width: 100%;
+  animation: astro-tilt 6s ease-in-out infinite alternate;
+}
+
+@keyframes astro-circle {
+  from { transform: rotate(0deg)   translateX(45px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(45px) rotate(-360deg); }
+}
+
+@keyframes astro-tilt {
+  from { transform: rotate(-15deg); }
+  to   { transform: rotate(15deg); }
+}
+
+/* ---------- Rocket: hidden until script.js sends it across ---------- */
+.rocket {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: clamp(48px, 6vw, 84px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---------- Sound button: a little signal receiver ---------- */
+.sound-ui {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sound-btn {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #9a6a45;                         /* copper rim, like the artwork */
+  background: radial-gradient(circle at 35% 28%, #3a4d66 0%, #172233 60%, #0b111b 100%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), 0 0 14px rgba(110, 165, 255, 0.25);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sound-btn:hover {
+  transform: scale(1.08);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), 0 0 20px rgba(130, 185, 255, 0.55);
+}
+
+.sound-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* five signal bars: they dance while the music plays and lie flat when it is off */
+.eq {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.eq i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #9fd0ff;
+  box-shadow: 0 0 6px rgba(159, 208, 255, 0.7);
+  transform: scaleY(0.2);
+  transform-origin: center;
+  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+}
+
+.sound-btn.is-playing .eq i {
+  animation: eq-dance 1.1s ease-in-out infinite;
+}
+.sound-btn.is-playing .eq i:nth-child(1) { animation-delay: -0.9s; }
+.sound-btn.is-playing .eq i:nth-child(2) { animation-delay: -0.3s; }
+.sound-btn.is-playing .eq i:nth-child(3) { animation-delay: -0.6s; }
+.sound-btn.is-playing .eq i:nth-child(4) { animation-delay: -0.1s; }
+.sound-btn.is-playing .eq i:nth-child(5) { animation-delay: -0.75s; }
+
+.sound-btn.is-muted .eq i {
+  background: #6b7685;
+  box-shadow: none;
+}
+
+@keyframes eq-dance {
+  0%, 100% { transform: scaleY(0.25); }
+  50%      { transform: scaleY(1); }
+}
+
+/* ---------- Incoming transmission messages ---------- */
+.transmission {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: min(560px, calc(100vw - 110px));
+  text-align: left;
+  font-family: "Orbitron", "Chakra Petch", system-ui, sans-serif;
+  transition: opacity 0.4s;
+}
+
+.transmission.tx-out { opacity: 0; }
+
+.tx-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #5f93d1;
+  text-shadow: 0 0 8px rgba(70, 130, 255, 0.55);
+}
+
+.tx-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6fc3ff;
+  box-shadow: 0 0 8px #6fc3ff;
+  animation: hint-pulse 1.6s ease-in-out infinite;
+}
+
+.tx-text {
+  min-height: 3em;                       /* room for two lines, so the box doesn't jump while typing */
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  color: #6db3ff;
+  text-decoration: none;
+  text-shadow: 0 0 6px rgba(70, 140, 255, 0.95), 0 0 18px rgba(50, 110, 255, 0.6);
+}
+
+.tx-text::after {                        /* the blinking cursor */
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: #6db3ff;
+  box-shadow: 0 0 8px rgba(70, 140, 255, 0.95);
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+a.tx-text[href] { cursor: pointer; }
+a.tx-text[href]:hover {
+  color: #cfe8ff;
+  text-shadow: 0 0 8px rgba(150, 200, 255, 0.95), 0 0 22px rgba(90, 150, 255, 0.75);
+}
+
+@keyframes cursor-blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+/* text for search engines and screen readers that visitors don't see */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* On phones the logo fills the top, so the astronaut moves to the bottom */
+@media (max-width: 600px) {
+  .astronaut { top: auto; bottom: 170px; right: 50px; width: 80px; }
+  .tx-text { font-size: 0.68rem; min-height: 4.5em; }
+  .links { gap: 0.6rem; }
+  .icon-btn img { height: 48px; }
+  .icon-btn--mail img { height: 54px; }
+}
+
+/* People who ask their device for less motion get a calm page */
+@media (prefers-reduced-motion: reduce) {
+  .logo, .word-wrap::after, .astronaut, .astronaut img, .tx-label::before, .sound-btn.is-playing .eq i { animation: none; }
+  .tx-text::after { display: none; }
+}

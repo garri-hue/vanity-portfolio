@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vanity</title>
+  <meta name="description" content="Vanity: gamer and YouTuber. Watch the channel, send a message for business or web projects, or play the game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Back layer: stars and shooting stars are drawn here -->
+  <canvas id="sky"></canvas>
+
+  <div class="astronaut"><img src="images/astronaut.png" alt=""></div>
+
+  <main>
+    <h1 class="logo">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="images/ship.png">
+        <img class="ship" src="images/ship-anim.webp" alt="V">
+      </picture>
+      <span class="word-wrap">
+        <img class="word" src="images/anity.png" alt="ANITY">
+      </span>
+    </h1>
+
+    <div class="links">
+      <a class="icon-btn" id="linkYoutube" href="https://youtube.com/@vanity_guns?si=MaoK_nTI-Y7DuEtV" target="_blank" rel="noopener" aria-label="YouTube channel">
+        <img src="images/youtube-logo.png" alt="" height="58">
+      </a>
+
+      <a class="icon-btn icon-btn--mail" id="linkMail" href="mailto:el3ctroblade@gmail.com" aria-label="Email me">
+        <img src="images/gmail-logo.png" alt="" height="64">
+      </a>
+
+      <!-- Placeholder until we build the game -->
+      <button class="icon-btn play-btn" type="button" title="Coming soon">▶ Play</button>
+    </div>
+  </main>
+
+  <img class="rocket" src="images/rocket-anim.webp" alt="">
+
+  <!-- Bottom-left: the music button and the "incoming transmission" messages -->
+  <div class="sound-ui">
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="Turn music off" aria-pressed="true">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="transmission" id="txBox" aria-hidden="true">
+      <span class="tx-label">Incoming transmission</span>
+      <a class="tx-text" id="txText" tabindex="-1"></a>
+    </div>
+  </div>
+
+  <!-- The same messages as plain text, for search engines and screen readers.
+       This list is also where the messages come from: edit or add a line here and the site picks it up.
+       data-link can be "mail", "youtube", or a full web address (for TikTok later, for example). -->
+  <ul class="sr-only" id="txList">
+    <li data-link="mail">Want a site like this made? Send me an email.</li>
+    <li data-link="youtube">New videos land on my YouTube channel. Come watch.</li>
+    <li>Want to play? The game is coming soon.</li>
+    <li>Vibes by Claude </li>
+  </ul>
+
+  <!-- Front layer: sparkles and orbiting stars are drawn here -->
+  <canvas id="fx"></canvas>
+
+  <!-- The script goes LAST, after everything it needs to find has been created -->
+  <script src="script.js"></script>
+</body>
+</html>
