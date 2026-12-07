@@ -602,7 +602,10 @@ else playTransmission();
 // Every 25 seconds: a ring of dots circles the logo for 5 seconds
 function ringOnLogo() {
   if (document.hidden || calm) return;
-  startOrbit(logoArtBox, { gap: 10, scale: 1.3, spacing: 11, size: 2.2, speed: 260, burst: 6, settle: 2.6, scatter: 160, duration: 5000 });
+  // On a narrow screen the ring has less room, so it hugs the logo more closely
+  const art = logoArtBox();
+  const scale = Math.max(1, Math.min(1.3, (window.innerWidth - 40) / (art.width + 20)));
+  startOrbit(logoArtBox, { gap: 10, scale: scale, spacing: 11, size: 2.2, speed: 260, burst: 6, settle: 2.6, scatter: 160, duration: 5000 });
 }
 setTimeout(ringOnLogo, 3000);        // first ring after 3 s so you can see it (delete this line later)
 setInterval(ringOnLogo, 25000);

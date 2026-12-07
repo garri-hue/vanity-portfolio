@@ -12,6 +12,7 @@ main {
   z-index: 1;            /* the page content sits in front of the astronaut */
   box-sizing: border-box;
   min-height: 100vh;
+  min-height: 100svh;
   padding: 2rem 0;
   display: flex;
   flex-direction: column;
@@ -42,7 +43,7 @@ canvas {
 
 .logo picture {
   display: block;
-  margin-top: 65px;
+  margin-top: 7.222%;      /* 65px when the logo is 900px wide, smaller on phones */
   width: 42%;
   margin-right: -35%;
 }
@@ -156,8 +157,8 @@ canvas {
 }
 
 @keyframes astro-circle {
-  from { transform: rotate(0deg)   translateX(45px) rotate(0deg); }
-  to   { transform: rotate(360deg) translateX(45px) rotate(-360deg); }
+  from { transform: rotate(0deg)   translateX(var(--orbit, 45px)) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(var(--orbit, 45px)) rotate(-360deg); }
 }
 
 @keyframes astro-tilt {
@@ -338,13 +339,33 @@ a.tx-text[href]:hover {
   border: 0;
 }
 
-/* On phones the logo fills the top, so the astronaut moves to the bottom */
-@media (max-width: 600px) {
-  .astronaut { top: auto; bottom: 170px; right: 50px; width: 80px; }
+/* ---------- Phones and small screens ---------- */
+@media (max-width: 720px) {
+  body { overflow-x: hidden; }
+
+  /* The logo is wider than the screen on purpose: its picture files have empty space around the art,
+     so making the picture bigger makes the visible logo bigger. Only the empty edges go off screen. */
+  main { overflow-x: clip; padding: 2rem 0 7.5rem; }       /* room at the bottom for the transmission box */
+  .logo { width: 126vw; max-width: none; margin: 0 0 0 calc(50% - 69.15vw); }   /* the extra 6.15vw nudges the visible art to the centre */
+
+  /* a small astronaut in the top corner, drifting in a small circle */
+  .astronaut { top: 20px; right: 24px; width: 52px; --orbit: 14px; }
+
   .tx-text { font-size: 0.68rem; min-height: 4.5em; }
   .links { gap: 0.6rem; }
   .icon-btn img { height: 48px; }
   .icon-btn--mail img { height: 54px; }
+}
+
+/* short phones (older or smaller models): an even smaller astronaut, so it never touches the logo */
+@media (max-width: 720px) and (max-height: 620px) {
+  .astronaut { top: 14px; width: 42px; --orbit: 10px; }
+}
+
+/* a phone held sideways is short: the astronaut and the message box would only be in the way */
+@media (max-height: 520px) {
+  .astronaut { display: none; }
+  .transmission { display: none; }
 }
 
 /* People who ask their device for less motion get a calm page */
