@@ -9,6 +9,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="game.css">
+  <script>
+    // A first-time visitor starts in the game. Everyone else, or anyone who opens a link ending in #site, goes straight to the page.
+    (function () {
+      var skip = false;
+      try { skip = localStorage.getItem("vanity-intro") === "done"; } catch (e) {}
+      if (location.hash === "#site" || /[?&]skip\b/.test(location.search)) skip = true;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) skip = true;
+      if (!skip) {
+        document.documentElement.classList.add("gate-pending");
+        // safety net: if the game fails to load, don't leave the visitor stuck behind it
+        setTimeout(function () { if (!window.VanityGame) document.documentElement.classList.remove("gate-pending"); }, 5000);
+      }
+    })();
+  </script>
 </head>
 <body>
   <!-- Back layer: stars and shooting stars are drawn here -->
@@ -36,8 +51,7 @@
         <img src="images/gmail-logo.png" alt="" height="64">
       </a>
 
-      <!-- Placeholder until we build the game -->
-      <button class="icon-btn play-btn" type="button" title="Coming soon">▶ Play</button>
+      <button class="icon-btn play-btn" id="playBtn" type="button">▶ Play</button>
     </div>
   </main>
 
@@ -60,7 +74,7 @@
   <ul class="sr-only" id="txList">
     <li data-link="mail">Want a site like this made? Send me an email.</li>
     <li data-link="youtube">New videos land on my YouTube channel. Come watch.</li>
-    <li>Want to play? The game is coming soon.</li>
+    <li>Think you can beat the boss? Hit Play and find out.</li>
     <li>Vibes by Claude </li>
   </ul>
 
@@ -68,6 +82,60 @@
   <canvas id="fx"></canvas>
 
   <!-- The script goes LAST, after everything it needs to find has been created -->
+  <!-- The mission: a small game that sits on top of the page. It opens by itself on a first visit (with a Skip button),
+       and again whenever Play is pressed. The code for it is in game.js, and the look is in game.css. -->
+  <div id="game" class="game" role="dialog" aria-modal="true" aria-label="Mission: defend the site">
+    <canvas id="gameCanvas"></canvas>
+    <img id="playerShip" class="g-ship" src="images/ship-anim.webp" alt="">
+
+    <div class="g-hud" id="gHud" hidden>
+      <div class="g-stats">
+        <div class="g-lives" id="gLives" aria-label="Lives"></div>
+        <div class="g-score" id="gScore">SCORE 000000</div>
+      </div>
+      <div class="g-bossbar" id="gBossBar" hidden>
+        <span class="g-boss-name" id="gBossName">Hostile vessel</span>
+        <div class="g-bar"><i id="gBossFill"></i></div>
+      </div>
+      <div class="g-tools">
+        <button class="g-btn" id="gMute" type="button">Sound on</button>
+        <button class="g-btn g-btn--skip" id="gSkip" type="button">Skip &rsaquo;</button>
+      </div>
+    </div>
+
+    <div class="g-rapid" id="gRapid" hidden>
+      <span id="gRapidLabel">Rapid fire: hold right click</span>
+      <div class="g-bar"><i id="gRapidFill"></i></div>
+    </div>
+
+    <div class="g-hints" id="gHints" hidden>
+      <span class="g-hint-label">Incoming transmission</span>
+      <span class="g-hint-text" id="gHintText"></span>
+      <div class="g-legend"><b>Mouse</b> fly &nbsp;&middot;&nbsp; <b>Left click</b> fire &nbsp;&middot;&nbsp; <b>Right click (hold)</b> rapid fire, after a power-up</div>
+    </div>
+
+    <div class="g-warning" id="gWarning" hidden>WARNING<small>Large vessel approaching</small></div>
+
+    <div class="g-screen" id="gGate">
+      <span class="g-label">Incoming transmission</span>
+      <h2>Hostile vessel detected</h2>
+      <p>A warship is closing in on this site. Pilot, defend it.</p>
+      <div class="g-actions"><button class="g-big" id="gLaunch" type="button">Launch</button></div>
+      <button class="g-btn g-btn--skip" id="gGateSkip" type="button">Skip intro &rsaquo;</button>
+    </div>
+
+    <div class="g-screen" id="gEnd" hidden>
+      <h2 id="gEndTitle">Mission complete</h2>
+      <p id="gEndText"></p>
+      <div class="g-actions">
+        <button class="g-big" id="gEnter" type="button">Enter the site</button>
+        <button class="g-big" id="gRetry" type="button" hidden>Retry</button>
+        <button class="g-big g-big--quiet" id="gEndSkip" type="button" hidden>Skip to site</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>

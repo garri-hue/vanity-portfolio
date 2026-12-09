@@ -15,6 +15,9 @@ const rocket  = document.querySelector(".rocket");
 // True if the person asked their device for less motion
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// True while the game (the mission) is on screen. The site's own effects rest meanwhile.
+let gameOpen = document.documentElement.classList.contains("gate-pending");
+
 // Make each canvas exactly as big as the window (and sharp on high-DPI screens)
 function fitCanvas(canvas, ctx) {
   const dpr = window.devicePixelRatio || 1;
@@ -351,11 +354,13 @@ function loop(now) {
   last = now;
   time += dt;
 
-  drawSky(dt);
+  if (!gameOpen) {
+    drawSky(dt);
 
-  fx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  if (!calm) drawSparkles(dt);
-  drawOrbits(dt);
+    fx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (!calm) drawSparkles(dt);
+    drawOrbits(dt);
+  }
 
   requestAnimationFrame(loop);
 }
@@ -442,15 +447,14 @@ updateSoundUi();
 // First click, tap or key press anywhere: start the music
 function onFirstGesture() {
   interacted = true;
-  if (!muted && !started) playMusic();
+  if (!muted && !started && !gameOpen) playMusic();
 }
 ["click", "touchend", "keydown"].forEach((name) => {
   document.addEventListener(name, onFirstGesture);
 });
 
 // The sound button: music on / off
-soundBtn.addEventListener("click", (e) => {
-  e.stopPropagation();                   // so the "first gesture" code above doesn't also run
+function toggleSound() {
   interacted = true;
   if (!muted && started) {
     muted = true;
@@ -462,6 +466,40 @@ soundBtn.addEventListener("click", (e) => {
     playMusic();
   }
   updateSoundUi();
+}
+soundBtn.addEventListener("click", (e) => {
+  e.stopPropagation();                   // so the "first gesture" code above doesn't also run
+  toggleSound();
+});
+
+// A handle for the game (game.js): it lets the game pause the site's music, hand it back, and share the mute choice.
+window.siteAudio = {
+  isMuted: () => muted,
+  toggle: () => {
+    if (gameOpen) {                      // while the game is open, the game plays its own music
+      muted = !muted;
+      saveMuted();
+      updateSoundUi();
+    } else {
+      toggleSound();
+    }
+  },
+  pause: () => {
+    gameOpen = true;
+    fadeId++;                            // cancel any fade in progress
+    music.pause();
+  },
+  resume: () => {
+    gameOpen = false;
+    if (!muted && interacted) playMusic(); else updateSoundUi();
+  }
+};
+
+// The Play button opens the game
+document.querySelectorAll(".play-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (window.VanityGame) window.VanityGame.open({ gate: false });
+  });
 });
 
 // Pause when the visitor switches to another tab, carry on when they come back
@@ -601,7 +639,7 @@ else playTransmission();
 
 // Every 25 seconds: a ring of dots circles the logo for 5 seconds
 function ringOnLogo() {
-  if (document.hidden || calm) return;
+  if (document.hidden || calm || gameOpen) return;
   // On a narrow screen the ring has less room, so it hugs the logo more closely
   const art = logoArtBox();
   const scale = Math.max(1, Math.min(1.3, (window.innerWidth - 40) / (art.width + 20)));
@@ -706,7 +744,7 @@ function pickRocketPath(len) {
 }
 
 function flyRocket() {
-  if (document.hidden || calm) return;
+  if (document.hidden || calm || gameOpen) return;
 
   rocket.style.display = "block";                        // show it so we can measure it
   const len = Math.max(rocket.offsetWidth, rocket.offsetHeight);
